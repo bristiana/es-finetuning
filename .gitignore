@@ -1,0 +1,11 @@
+# date descarcate / generate local (fiecare le genereaza la el)
+data/
+# medii virtuale si cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# rezultate false de test
+results/fake/
+figures/*_FAKE*
