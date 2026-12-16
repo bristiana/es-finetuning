@@ -10,7 +10,9 @@ Proiect la **Arheologia Mașinilor Inteligente 2026–2027**. Echipa: Bogdan, Cr
 3. Comparăm 4 metode de fine-tuning: **Adam** (backprop), **ES** scris de noi, **CMA-ES** și **random search**.
 4. Le evaluăm după **acuratețea pe test** și după **cost** (număr de evaluări și timp).
 
-**Mid-term: vineri, 18 decembrie.**
+**Mid-term: vineri, 18 decembrie, la ora laboratorului nostru** (răspunsul lui Sergiu; e posibil să facă și o listă cu ore, urmăriți Teams-ul).
+
+**Etapa 2 (după mid-term):** Sergiu a propus un **adapter LoRA pe un model BERT**, antrenat cu ES. Vineri prezentăm experimentul cu MLP, iar LoRA pe BERT îl punem la „ce urmează”. Detalii, definiții și întrebări pentru Sergiu: [docs/ETAPA2_LORA_BERT.md](docs/ETAPA2_LORA_BERT.md). **Citiți-l toți înainte de vineri.**
 
 ---
 
@@ -53,6 +55,7 @@ es-finetuning/
 │   ├── TASK_Cristiana.md    ← sarcina Cristianei
 │   ├── TASK_Marius.md       ← sarcina lui Marius
 │   ├── articole.md          ← cele 5+ articole
+│   ├── ETAPA2_LORA_BERT.md  ← propunerea lui Sergiu: LoRA pe BERT
 │   └── GIT.md               ← branch-uri și unirea de seară
 ├── src/
 │   ├── common/              ← COMUN, deja scris, citiți-l toți

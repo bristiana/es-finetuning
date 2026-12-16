@@ -96,3 +96,4 @@ Pe features reale ES va fi mai lent (1.290 de parametri în loc de 650). Dacă d
 - De ce folosești `-cross_entropy` ca fitness, și nu acuratețea?
 - De ce e ES mai scump decât Adam? (Câte evaluări face la fiecare pas?)
 - Prin ce diferă ES-ul tău de CMA-ES-ul lui Marius?
+- **Etapa 2 (LoRA pe BERT, propusă de Sergiu):** de ce merge ES pe parametrii LoRA, dar greu pe tot BERT-ul? Câți parametri ar avea de optimizat? (vezi [ETAPA2_LORA_BERT.md](ETAPA2_LORA_BERT.md))

@@ -64,7 +64,7 @@ Pentru fiecare set de date scrie:
 6. Setup-ul: pre-antrenare → corp înghețat → ultimul strat, 4 metode
 7. Evaluarea: acuratețe și cost
 8. **Rezultate:** graficul și tabelul (completate seara)
-9. Probleme și plan până la final
+9. Probleme și plan până la final: **etapa 2, adapter LoRA pe BERT antrenat cu ES** (propunerea lui Sergiu). Pune tabelul cu numărul de parametri din [ETAPA2_LORA_BERT.md](ETAPA2_LORA_BERT.md) și întrebările pentru Sergiu.
 10. Întrebări
 
 ### 6. Seara
@@ -91,3 +91,4 @@ python -m src.plots.make_plots
 - Ce spune graficul principal? Care metodă e cea mai bună la acuratețe și care la cost?
 - Ce a adus nou articolul din temă (2509.24372) față de Salimans 2017?
 - Cum funcționează ES? Trebuie să știi și partea Cristianei, nu doar pe a ta.
+- **Etapa 2:** ce sunt BERT, un adapter și LoRA, și ce întrebări îi punem lui Sergiu (vezi [ETAPA2_LORA_BERT.md](ETAPA2_LORA_BERT.md)).

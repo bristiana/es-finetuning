@@ -22,6 +22,13 @@ Verificați pe arxiv titlul exact al fiecărui articol înainte să-l scrieți �
 - LeCun et al., 1998, *Gradient-Based Learning Applied to Document Recognition*: articolul cu **MNIST**.
 - Xiao et al., 2017, *Fashion-MNIST* (arXiv 1708.07747): articolul cu **Fashion-MNIST**.
 
+## Pentru etapa 2 (LoRA pe BERT, propunerea lui Sergiu)
+- Devlin et al., 2018, *BERT* – arXiv 1810.04805
+- Houlsby et al., 2019, *Parameter-Efficient Transfer Learning for NLP* (adaptere) – arXiv 1902.00751
+- Hu et al., 2021, *LoRA: Low-Rank Adaptation of Large Language Models* – arXiv 2106.09685
+
+Pentru vineri ajung rezumatul și figura 1 din articolul despre LoRA.
+
 ## Notițe (completați cu cuvintele voastre)
 
 ### 1. Articolul din temă (2509.24372)

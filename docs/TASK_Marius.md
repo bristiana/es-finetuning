@@ -82,3 +82,4 @@ Faci **primul** merge în `main` (vezi `docs/GIT.md`), ca ceilalți să aibă mo
 - Ce face Adam diferit față de gradient descent simplu?
 - Ce învață CMA-ES în plus față de ES simplu? De ce e mai lent la mulți parametri?
 - E corect să numărăm un pas Adam ca „o evaluare”? (Hint: un pas include și backward.)
+- **Etapa 2 (LoRA pe BERT, propusă de Sergiu):** ce face LoRA (`W + B·A`, rang mic) și de ce e asemănător cu ce facem acum (corp înghețat, antrenăm doar puțini parametri)? Tu vei face partea cu `peft` și `get_theta` / `set_theta` (vezi [ETAPA2_LORA_BERT.md](ETAPA2_LORA_BERT.md)).
