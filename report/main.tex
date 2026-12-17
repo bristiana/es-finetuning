@@ -124,6 +124,25 @@ The classes are balanced, so accuracy is a fair metric. In MNIST 80.9\% of the p
 
 \subsection{Model and Pre-training}
 
+% Marius: textul il scrii tu (fara LLM). Cifre din src/pretrain/control_features.py:
+% MNIST test 97.16%; strat liniar pe Fashion: pixeli 84.6%, corp aleator 81.6%, corp MNIST 81.9%;
+% 291 din 784 pixeli au cerneala in <1% din MNIST, iar acolo cade 11.2% din cerneala hainelor.
+% Figurile sunt in figures/pretrain/ in repo; urca-le in folderul figures/ din Overleaf.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/neuroni_strat1.png}
+    \caption{} % Marius: scrie tu caption-ul
+    \label{fig:neurons}
+\end{figure}
+
+\begin{figure*}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{figures/centru_vs_haine.png}
+    \caption{} % Marius: scrie tu caption-ul
+    \label{fig:ink}
+\end{figure*}
+
 \subsection{Fine-Tuning Methods}
 
 \subsection{Evaluation}
