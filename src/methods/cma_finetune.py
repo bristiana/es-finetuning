@@ -32,16 +32,21 @@ def ruleaza(sursa, generatii, sigma0, batch, eval_la, seed, diagonal):
     es = cma.CMAEvolutionStrategy(theta0, sigma0, opts)
 
     istoric, n_eval, t0 = [], 0, time.time()
-    # TODO (Marius): bucla „ask-and-tell” din biblioteca cma:
-    #   pentru gen în range(generatii):
-    #     1. batch aleator din train (ca în es.py)
-    #     2. solutii = es.ask()                       -> listă de vectori theta candidați
-    #     3. valori = [cross_entropy(s, Xb, yb) for s in solutii]   (CMA MINIMIZEAZĂ)
-    #     4. es.tell(solutii, valori)
-    #     5. n_eval += len(solutii)
-    #     6. din eval_la în eval_la: istoric.append((n_eval, accuracy(es.result.xfavorite, Xte, yte)))
-    #   Citește README-ul bibliotecii cma (exemplul cu ask/tell) înainte.
-    raise NotImplementedError("TODO Marius: bucla CMA-ES")
+    for gen in range(generatii):
+        # batch aleator din train
+        idx = rng.choice(len(Xtr), size=batch, replace=False)
+        Xb = Xtr[idx]
+        yb = ytr[idx]
+
+        # cma ne da candidatii, noi ii dam inapoi loss-ul lor (cma minimizeaza)
+        solutions = es.ask()
+        losses = [cross_entropy(theta, Xb, yb) for theta in solutions]
+        es.tell(solutions, losses)
+
+        n_eval += len(solutions)
+
+        if (gen + 1) % eval_la == 0:
+            istoric.append((n_eval, accuracy(es.result.xfavorite, Xte, yte)))
 
     theta = es.result.xfavorite
     save_results("cma_es", istoric, accuracy(theta, Xte, yte), n_eval, time.time() - t0,

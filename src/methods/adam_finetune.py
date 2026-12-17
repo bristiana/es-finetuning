@@ -29,15 +29,27 @@ def ruleaza(sursa, pasi, lr, batch, eval_la, seed):
     b = torch.tensor(b0, dtype=torch.float32, requires_grad=True)   # (k,)
 
     istoric, n_eval, t0 = [], 0, time.time()
-    # TODO (Marius):
-    #   optimizer = torch.optim.Adam([W, b], lr=lr); loss_fn = nn.CrossEntropyLoss()
-    #   pentru pas în range(pasi):
-    #     1. batch aleator (rng.choice) din Xtr/ytr -> tensori
-    #     2. logits = Xb @ W + b ; loss ; zero_grad ; backward ; step
-    #     3. n_eval += 1   (un pas de gradient = o evaluare, vezi src/common/results.py)
-    #     4. din eval_la în eval_la: theta = pack(W.detach().numpy(), b.detach().numpy())
-    #        istoric.append((n_eval, accuracy(theta, Xte, yte)))
-    raise NotImplementedError("TODO Marius: bucla Adam")
+    # antrenam doar ultimul strat (W si b)
+    optimizer = torch.optim.Adam([W, b], lr=lr)
+    loss_fn = nn.CrossEntropyLoss()
+
+    for step in range(pasi):
+        # batch aleator din train
+        idx = rng.choice(len(Xtr), size=batch, replace=False)
+        Xb = torch.from_numpy(Xtr[idx])
+        yb = torch.from_numpy(ytr[idx])
+
+        loss = loss_fn(Xb @ W + b, yb)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+        # un pas Adam = o evaluare
+        n_eval += 1
+
+        if (step + 1) % eval_la == 0:
+            theta = pack(W.detach().numpy(), b.detach().numpy())
+            istoric.append((n_eval, accuracy(theta, Xte, yte)))
 
     theta = pack(W.detach().numpy(), b.detach().numpy())
     save_results("adam", istoric, accuracy(theta, Xte, yte), n_eval, time.time() - t0,
