@@ -28,27 +28,22 @@ Verificați pe arxiv titlul exact al fiecărui articol înainte să-l scrieți �
 
 ## Notițe (completați cu cuvintele voastre)
 
-### 1. Articolul din temă (2509.24372)
-- Problema:
-- Metoda:
-- Legătura cu noi:
+### 1. OpenAI, 2017, *Evolution Strategies as a Scalable Alternative to Reinforcement Learning* (blog)
+Link: https://openai.com/index/evolution-strategies/
 
-### 2. Salimans 2017
-- Problema:
-- Metoda:
-- Legătura cu noi:
+Blog post al OpenAI despre articolul lui Salimans et al. (2017). L-am citit ca să înțeleg ideea de bază înainte de articol.
+- Problema: în RL rețeaua învață prin backpropagation la fiecare pas, adică trebuie calculat gradientul pentru fiecare parametru și ținut în memorie tot ce a făcut rețeaua. Pe mai multe mașini trebuie trimis tot gradientul între ele, deci e greu de paralelizat.
+- Metoda: ES nu face backprop. Încearcă multe variante ale parametrilor cu puțin zgomot și se uită doar la scorul final al fiecăreia, ca să vadă pe baza mediei in ce directie sa schibe parmetrii. Variantele se pot rula separat, pe foarte multe procesoare , așa că termină considerabil mai repede decât RL.
+- Legătura cu noi: e exact comparația din proiect. Adam e varianta cu backprop: calculează gradientul exact. ES e varianta fără backprop: estimează direcția doar din scorurile copiilor. Noi ne uităm la două lucruri: dacă ES ajunge la aceeași acuratețe ca Adam și de câte evaluări are nevoie ca să ajungă acolo.
 
-### 3. Wierstra 2014
-- Problema:
-- Metoda:
-- Legătura cu noi:
+### 2. Salimans et al., 2017, *Evolution Strategies as a Scalable Alternative to Reinforcement Learning*
+Link: https://arxiv.org/abs/1703.03864
+- Problema: RL are nevoie de gradient și se paralelizează greu. Autorii vor să arate că ES poate fi o alternativă reală la RL pe rețele mari, nu doar o curiozitate, și că scalează bine pe multe procesoare.
+- Metoda: propune ES legat mult de paralelizare. Fiecare worker are seed-ul lui, își face singur zgomotul și trimite celorlalți doar scorul (un număr), nu milioane de parametri. Cu seed-urile și scorurile fiecarui worke la fiecare pas, fiecare worker isi poate calcula singur noul theta. Folosesc și trucuri ca fitness shaping , ca un copil cu scor extrem să nu distura media 
+- Legătura cu noi: algoritmul din `es.py` e Algoritmul 1 de aici: copii cu zgomot , scorul fiecăruia, gradientul estimat g și pasul theta + lr · g. Diferențele față de ei: noi rulăm pe un singur calculator, fără workeri, deci partea de paralelizare nu o testăm, iar scorurile le normalizăm cu medie și deviație standard, nu cu clasament. Scorul unui copil la noi e minus loss-ul  pe un batch de 1.000 de imagini, nu recompensa unui robot.
 
-### 4. Hansen 2016
-- Problema:
-- Metoda:
-- Legătura cu noi:
-
-### 5. Malladi 2023
-- Problema:
-- Metoda:
-- Legătura cu noi:
+### 3. Qiu et al., 2025, *Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning*
+Link: https://arxiv.org/abs/2509.24372
+- Problema: LLM-urile se fac fine-tuning de obicei cu RL in principiul alforitmii , care cere backprop și multă memorie și dă rezultate diferite de la o rulare la alta. Se credea că ES nu merge pe miliarde de parametri.
+- Metoda: ia ES-ul lui Salimans și îl aplică pe toți parametrii modelului, fără LoRA. Arată că merge pe modele de la 0.5B la 8B parametri, cu doar 30 de copii pe pas, și iese mai bine și mai stabil decât RL.
+- Legătura cu noi: facem aceeași idee la scară mică. Ei fac fine-tuning la un LLM pre-antrenat pe un task nou; noi luăm o rețea pre-antrenată pe MNIST și facem fine-tuning doar la ultimul strat pe Fashion-MNIST care are 1290 parmetrii , pe imagini în loc de text. Normalizăm scorurile la fel ca ei (medie și deviație standard). Pe lângă Adam și ES comparăm și CMA-ES și random search, ca să vedem dacă ES e chiar mai bun decât o căutare la întâmplare.
