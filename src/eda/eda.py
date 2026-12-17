@@ -1,60 +1,119 @@
-"""[BOGDAN] Analiza exploratorie a datelor (EDA) pentru MNIST și Fashion-MNIST.
+# EDA pentru MNIST si Fashion-MNIST
+# Rulare: python -m src.eda.eda
+# Salveaza figurile si rezumat.md in figures/eda/
 
-Rulare:
-    python -m src.eda.eda
-Scrie figurile în figures/eda/ și un rezumat în figures/eda/rezumat.md
-"""
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")  # salvează imagini fără să deschidă ferestre
-import matplotlib.pyplot as plt
 import numpy as np
+import matplotlib
+matplotlib.use("Agg")   # salveaza pozele fara sa deschida ferestre
+import matplotlib.pyplot as plt
 
 from src.common.data import FASHION_CLASSES, MNIST_CLASSES, load_image_dataset
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "figures" / "eda"
+OUT = Path(__file__).resolve().parents[2] / "figures" / "eda"
+
+
+def count_examples_per_class(labels):
+    # cate exemple are fiecare clasa (0..9)
+    counts = [0] * 10
+
+    for label in labels:
+        counts[label] += 1
+
+    return counts
 
 
 def distributie_clase(y, nume_clase, titlu, fisier):
-    """TODO (Bogdan): bar chart cu câte exemple are fiecare clasă (np.bincount(y)).
-    Titlu, etichete pe axe, nume_clase pe axa X. plt.savefig(OUT / fisier, dpi=150)."""
-    raise NotImplementedError
+    counts = count_examples_per_class(y)
+
+    plt.figure(figsize=(9, 4))
+    plt.bar(nume_clase, counts)
+    plt.title(titlu)
+    plt.xlabel("Clasa")
+    plt.ylabel("Nr. exemple")
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.savefig(OUT / fisier, dpi=150)
+    plt.close()
 
 
 def grila_exemple(X, y, nume_clase, fisier, pe_clasa=8):
-    """TODO (Bogdan): grilă 10 rânduri (clase) x `pe_clasa` coloane cu imagini 28x28.
-    X[i].reshape(28, 28), cmap="gray", fără axe. Numele clasei la începutul rândului."""
-    raise NotImplementedError
+    # 10 randuri (cate unul pe clasa), pe_clasa poze pe rand
+    fig, axes = plt.subplots(10, pe_clasa, figsize=(pe_clasa, 10))
+
+    for current_class in range(10):
+        # primele pe_clasa poze din clasa curenta
+        class_indices = [i for i in range(len(y)) if y[i] == current_class][:pe_clasa]
+
+        for column in range(pe_clasa):
+            image = X[class_indices[column]].reshape(28, 28)
+            axes[current_class][column].imshow(image, cmap="gray", interpolation="nearest")   # pixeli clari, fara netezire
+            axes[current_class][column].set_xticks([])
+            axes[current_class][column].set_yticks([])
+
+        # numele clasei in stanga randului
+        axes[current_class][0].set_ylabel(nume_clase[current_class], rotation=0, ha="right", va="center")
+
+    plt.tight_layout()
+    plt.savefig(OUT / fisier, dpi=150)
+    plt.close()
 
 
 def imagini_medii(X, y, nume_clase, fisier):
-    """TODO (Bogdan): pentru fiecare clasă, media pixelilor: X[y == c].mean(axis=0) -> 28x28.
-    10 imagini una lângă alta. Ce observi? (cifrele medii arată ca niște cifre „încețoșate”)"""
-    raise NotImplementedError
+    # poza medie pe fiecare clasa
+    fig, axes = plt.subplots(1, 10, figsize=(15, 2))
+
+    for current_class in range(10):
+        class_images = X[y == current_class]
+        mean_image = class_images.mean(axis=0).reshape(28, 28)
+
+        axes[current_class].imshow(mean_image, cmap="gray")
+        axes[current_class].set_title(nume_clase[current_class], fontsize=9)
+        axes[current_class].axis("off")
+
+    plt.tight_layout()
+    plt.savefig(OUT / fisier, dpi=150)
+    plt.close()
 
 
 def statistici(X, y, nume):
-    """TODO (Bogdan): întoarce un text cu: nr. exemple, dimensiune, nr. clase,
-    min/max/medie pixeli, cât la sută din pixeli sunt 0, clasa cea mai mică/mare."""
-    raise NotImplementedError
+    # intoarce un text cu statisticile setului
+    counts = count_examples_per_class(y)
+    smallest_class = counts.index(min(counts))
+    largest_class = counts.index(max(counts))
+    zero_pixels_percent = (X == 0).mean() * 100
+
+    text = f"### {nume}\n\n"
+    text += f"- nr. exemple: {X.shape[0]}\n"
+    text += f"- dimensiune: {X.shape[1]} pixeli (28x28)\n"
+    text += f"- nr. clase: {len(counts)}\n"
+    text += f"- pixeli: min {X.min():.2f}, max {X.max():.2f}, medie {X.mean():.3f}\n"
+    text += f"- pixeli egali cu 0: {zero_pixels_percent:.1f}%\n"
+    text += f"- clasa cea mai mica: {smallest_class} ({min(counts)} exemple)\n"
+    text += f"- clasa cea mai mare: {largest_class} ({max(counts)} exemple)\n"
+
+    return text
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     rezumat = []
-    for nume, clase in (("mnist", MNIST_CLASSES), ("fashion", FASHION_CLASSES)):
-        Xtr, ytr = load_image_dataset(nume, "train")
-        Xte, yte = load_image_dataset(nume, "test")
-        distributie_clase(ytr, clase, f"{nume} – train", f"{nume}_clase_train.png")
-        grila_exemple(Xtr, ytr, clase, f"{nume}_exemple.png")
-        imagini_medii(Xtr, ytr, clase, f"{nume}_medii.png")
-        rezumat.append(f"## {nume}\n\n" + statistici(Xtr, ytr, f"{nume} train")
-                       + "\n\n" + statistici(Xte, yte, f"{nume} test"))
-    # Opțional (bonus): PCA 2D pe 2000 de exemple, colorat pe clase (sklearn.decomposition.PCA)
+
+    for nume, clase in [("mnist", MNIST_CLASSES), ("fashion", FASHION_CLASSES)]:
+        X_train, y_train = load_image_dataset(nume, "train")
+        X_test, y_test = load_image_dataset(nume, "test")
+
+        distributie_clase(y_train, clase, f"{nume} - train", f"{nume}_clase_train.png")
+        grila_exemple(X_train, y_train, clase, f"{nume}_exemple.png")
+        imagini_medii(X_train, y_train, clase, f"{nume}_medii.png")
+
+        rezumat.append(f"## {nume}\n\n"
+                       + statistici(X_train, y_train, f"{nume} train") + "\n\n"
+                       + statistici(X_test, y_test, f"{nume} test"))
+
     (OUT / "rezumat.md").write_text("\n\n".join(rezumat), encoding="utf-8")
-    print(f"Gata, vezi {OUT}")
+    print("Gata, vezi", OUT)
 
 
 if __name__ == "__main__":
