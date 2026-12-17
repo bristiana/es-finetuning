@@ -40,13 +40,29 @@ def main(epoci=5, batch=128, lr=1e-3, seed=0):
     Xte, yte = torch.from_numpy(Xte), torch.from_numpy(yte)
 
     model = MLP()
-    # TODO (Marius):
-    #   1. optimizer = torch.optim.Adam(model.parameters(), lr=lr); loss_fn = nn.CrossEntropyLoss()
-    #   2. pentru fiecare epocă: amestecă indicii (torch.randperm), ia batch-uri de `batch`,
-    #      forward -> loss -> optimizer.zero_grad() -> loss.backward() -> optimizer.step()
-    #   3. după fiecare epocă printează acuratețea pe Xte (cu torch.no_grad())
-    #   Țintă: ~97-98% pe MNIST test.
-    raise NotImplementedError("TODO Marius: bucla de antrenare")
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    loss_fn = nn.CrossEntropyLoss()
+
+    for epoch in range(epoci):
+        model.train()
+        # alta ordine a pozelor la fiecare epoca
+        order = torch.randperm(len(X))
+
+        for start in range(0, len(X), batch):
+            idx = order[start:start + batch]
+
+            loss = loss_fn(model(X[idx]), y[idx])
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+
+        # acuratetea pe test dupa fiecare epoca
+        model.eval()
+        with torch.no_grad():
+            predictions = model(Xte).argmax(1)
+            acc = (predictions == yte).float().mean().item()
+
+        print(f"epoch {epoch + 1}: MNIST test accuracy = {acc:.4f}")
 
     MODEL_PATH.parent.mkdir(exist_ok=True)
     torch.save(model.state_dict(), MODEL_PATH)

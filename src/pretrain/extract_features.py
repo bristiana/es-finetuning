@@ -24,9 +24,12 @@ def main():
 
     for split in ("train", "test"):
         X, y = load_image_dataset("fashion", split)
-        # TODO (Marius): cu torch.no_grad(), calculează feats = model.corp(torch.from_numpy(X))
-        #   apoi save_features(split, feats.numpy(), y) și printează forma (trebuie (N, 128))
-        raise NotImplementedError("TODO Marius: extrage features")
+        # trecem pozele doar prin corp (784 -> 128)
+        with torch.no_grad():
+            feats = model.corp(torch.from_numpy(X))
+
+        save_features(split, feats.numpy(), y)
+        print(split, feats.shape)
 
 
 if __name__ == "__main__":
