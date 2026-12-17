@@ -1,0 +1,148 @@
+% SCHELET pentru raportul preliminar (template-ul cursului, format ACL).
+% Cum il folosesti:
+%   1. In copia ta de Overleaf a template-ului, inlocuiesti continutul lui acl.tex cu fisierul asta.
+%   2. Urci custom.bib (inlocuieste pe cel din template).
+%   3. Faci un folder "figures" in Overleaf si urci acolo pozele din figures/eda/
+%      (si, seara, figures/acuratete_vs_evaluari.png).
+%   4. Peste tot unde scrie [DE SCRIS: ...] scrii TU textul, cu cuvintele tale.
+%      Comentariile cu % de sub fiecare titlu spun ce trebuie sa acopere sectiunea.
+% Regula cursului: raportul NU se scrie cu LLM-uri. Scheletul, cifrele si bibliografia sunt doar ajutor.
+
+\pdfoutput=1
+\documentclass[11pt]{article}
+\usepackage{acl}   % fara "review", altfel numele autorilor sunt ascunse
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+
+% marcaj vizibil in PDF pentru ce mai e de scris; il stergi cand ai terminat
+\newcommand{\DE}[1]{\textbf{[DE SCRIS: #1]}}
+
+\title{Fine-Tuning Neural Networks with Evolution Strategies: \\
+a Small-Scale Comparison with Backpropagation \\
+        \hfill \\
+        \small{Archaeology of Intelligent Machines, 2026--2027}}
+
+\author{Caraeane Bogdan-Andrei \\
+  Group 341 \\\And
+  Constantin Cristiana-Georgiana \\
+  Group 341 \\\And
+  Manea Marius \\
+  Group 341
+  }
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can Evolution Strategies (ES), a method without gradients, fine-tune a neural network as well as backpropagation, and at what cost? We pre-train a small network on MNIST and retrain only its last layer, 1,290 parameters, on Fashion-MNIST. We compare Adam, ES, CMA-ES and random search by test accuracy and by the number of evaluations.
+\end{abstract}
+
+\section{Introduction}
+\label{section:intro}
+
+Neural networks are usually trained with backpropagation, which computes the gradient of every parameter at every step. This needs a lot of memory and is hard to parallelize. Evolution Strategies (ES) do not compute gradients. They try many noisy versions of the parameters, look only at their scores and move the parameters towards the better ones. \citet{qiu2025es} showed that this works even for fine-tuning large language models.
+
+We test the same idea at a small scale. We pre-train a network (784--128--10) on MNIST, freeze it and retrain only the last layer, 1,290 parameters, on Fashion-MNIST. We compare Adam, ES, CMA-ES and random search by test accuracy and by the number of evaluations.
+
+\paragraph{Contributions.}
+\begin{itemize}
+    \item \textbf{Bogdan}: data, EDA, articles, report and slides.
+    \item \textbf{Cristiana}: ES from scratch and random search.
+    \item \textbf{Marius}: the network, pre-training, Adam and CMA-ES.
+\end{itemize}
+
+\subsection{Related Work}
+
+ES were developed in the 1960s by Rechenberg \citep{rechenberg1973}. \citet{salimans2017es} showed that ES can replace reinforcement learning on large networks. ES is easy to parallelize: each worker has its own random seed and sends only its score to the others. Our ES follows their Algorithm 1.
+
+\citet{qiu2025es} apply the same ES to all the parameters of language models from 0.5B to 8B parameters, with only 30 children per step, and get better and more stable results than reinforcement learning. \citet{malladi2023mezo} also fine-tune language models without backpropagation.
+
+\paragraph{What we did not understand.} Initially, we thought ES keeps the best children, like a genetic algorithm. It actually makes a weighted average of all of them. Initially, we also did not understand how the workers in \citet{salimans2017es} share the noise using only seeds. We still do not fully understand virtual batch normalization and the theory behind NES and CMA-ES.
+
+\paragraph{What we learned.}
+% Cristiana, Marius: scrieti 1-2 propozitii. Daca folositi Claude, dati-i promptul:
+% "Uite ce am facut eu in proiect: <sarcina din docs/TASK_<nume>.md si codul tau>.
+%  Pune-mi intrebari despre ce am invatat si ce vreau sa invat mai departe, apoi scrie
+%  raspunsul meu in 1-2 propozitii in engleza simpla, fara sa adaugi nimic ce n-am zis."
+\begin{itemize}
+    \item \textbf{Bogdan}: how ES finds a direction only from noise and scores, and why it is easy to parallelize. Next I want to understand CMA-ES better.
+    \item \textbf{Cristiana}:
+    \item \textbf{Marius}:
+\end{itemize}
+
+\section{Approach}
+\label{section:approach}
+
+Code and data: \url{https://github.com/bristiana/es-finetuning}.
+
+\subsection{Data and EDA}
+
+We use two datasets with grayscale $28 \times 28$ images and 10 classes, 60,000 for training and 10,000 for testing (Table~\ref{tab:data}). MNIST \citep{lecun1998mnist} has handwritten digits written by US Census Bureau employees and high school students (Figure~\ref{fig:mnist}). We use it for pre-training. Fashion-MNIST \citep{xiao2017fashion} is the Zalando version of MNIST, with photos of clothes, shoes and bags in the same format (Figure~\ref{fig:examples}). We use it for fine-tuning.
+
+The classes are balanced, so accuracy is a fair metric. In MNIST 80.9\% of the pixels are black, in Fashion-MNIST only 50.2\%, because clothes fill more of the image. The mean images of Pullover, Coat and Shirt look very similar (Figure~\ref{fig:means}), so we expect most errors there.
+
+\begin{table}[ht]
+    \centering
+    \small
+    \begin{tabular}{lcc}
+        \hline
+         & \textbf{MNIST} & \textbf{Fashion} \\
+        \hline
+        Train images & 60,000 & 60,000 \\
+        Test images & 10,000 & 10,000 \\
+        Image size & $28 \times 28$ & $28 \times 28$ \\
+        Classes & 10 & 10 \\
+        Train per class & 5,421--6,742 & 6,000 \\
+        Mean pixel & 0.131 & 0.286 \\
+        Black pixels & 80.9\% & 50.2\% \\
+        \hline
+    \end{tabular}
+    \caption{The two datasets. Pixel values are scaled to $[0, 1]$.}
+    \label{tab:data}
+\end{table}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/mnist_exemple.png}
+    \caption{Examples from each MNIST class.}
+    \label{fig:mnist}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fashion_exemple.png}
+    \caption{Examples from each Fashion-MNIST class.}
+    \label{fig:examples}
+\end{figure}
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fashion_medii.png}
+    \caption{Mean image of each Fashion-MNIST class.}
+    \label{fig:means}
+\end{figure*}
+
+\subsection{Model and Pre-training}
+
+\subsection{Fine-Tuning Methods}
+
+\subsection{Evaluation}
+
+\subsection{Results}
+
+\section{Limitations}
+\label{section:limitations}
+
+We fine-tune only the last layer of a small network, on one pair of datasets, so we cannot say how ES behaves on large models. The real gradient exists and is cheap here, so the comparison favors Adam. We count one Adam step as one evaluation, even though it also includes the backward pass. We run ES on one computer, so its main advantage, parallelization, does not show.
+
+\section{Conclusions and Future Work}
+\label{section:conclusions}
+
+\bibliography{custom}
+\bibliographystyle{acl_natbib}
+
+\end{document}
