@@ -1,0 +1,23 @@
+{
+  "metoda": "random_search",
+  "sursa": "features",
+  "istoric": [
+    [
+      2,
+      0.0768
+    ],
+    [
+      50000,
+      0.6789
+    ]
+  ],
+  "acc_test_final": 0.6789,
+  "n_eval_total": 50000,
+  "timp_sec": 27.5519118309021,
+  "setari": {
+    "sigma": 0.02,
+    "batch": 1000,
+    "iteratii": 25000,
+    "seed": 0
+  }
+}

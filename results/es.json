@@ -1,0 +1,25 @@
+{
+  "metoda": "es",
+  "sursa": "features",
+  "istoric": [
+    [
+      100,
+      0.237
+    ],
+    [
+      50000,
+      0.7169
+    ]
+  ],
+  "acc_test_final": 0.7169,
+  "n_eval_total": 50000,
+  "timp_sec": 21.426506757736206,
+  "setari": {
+    "sigma": 0.05,
+    "populatie": 100,
+    "lr": 0.005,
+    "batch": 1000,
+    "iteratii": 500,
+    "seed": 0
+  }
+}
