@@ -57,11 +57,11 @@ We test the same idea at a small scale. We pre-train a network (784--128--10) on
 
 \subsection{Related Work}
 
-ES were developed in the 1960s by Rechenberg \citep{rechenberg1973}. \citet{salimans2017es} showed that ES can replace reinforcement learning on large networks. ES is easy to parallelize: each worker has its own random seed and sends only its score to the others. Our ES follows their Algorithm 1.
+ES were developed in the 1960s by Rechenberg \citep{rechenberg1973}. \citet{wierstra2014nes} showed with Natural Evolution Strategies (NES) that ES can be seen as gradient ascent on the average score of a cloud of children, where the gradient is estimated only from the scores and the noise. Our ES is a simplified NES, with a fixed noise size. \citet{salimans2017es} showed that ES can replace reinforcement learning on large networks. ES is easy to parallelize: each worker has its own random seed and sends only its score to the others. Our ES follows their Algorithm 1.
 
-\citet{qiu2025es} apply the same ES to all the parameters of language models from 0.5B to 8B parameters, with only 30 children per step, and get better and more stable results than reinforcement learning. \citet{malladi2023mezo} also fine-tune language models without backpropagation.
+\citet{qiu2025es} apply the same ES to all the parameters of language models from 0.5B to 8B parameters, with only 30 children per step, and get better and more stable results than reinforcement learning. \citet{malladi2023mezo} also fine-tune language models without backpropagation, with MeZO, which is like an ES with only one child per step, tested in both directions.
 
-\paragraph{What we did not understand.} Initially, we thought ES keeps the best children, like a genetic algorithm. It actually makes a weighted average of all of them. Initially, we also did not understand how the workers in \citet{salimans2017es} share the noise using only seeds. We still do not fully understand virtual batch normalization and the theory behind NES and CMA-ES.
+\paragraph{What we did not understand.} Initially, we thought ES keeps the best children, like a genetic algorithm. It actually makes a weighted average of all of them. Initially, we also did not understand how the workers in \citet{salimans2017es} share the noise using only seeds. We still do not fully understand virtual batch normalization and the theory behind CMA-ES.
 
 \paragraph{What we learned.}
 % Cristiana, Marius: scrieti 1-2 propozitii. Daca folositi Claude, dati-i promptul:
