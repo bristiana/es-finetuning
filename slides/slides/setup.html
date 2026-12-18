@@ -1,0 +1,6 @@
+<section id="setup" lang="ro">
+<h2>Implementare</h2>
+<p class="sub" style="margin-top:0;font-size:36px">Folosim o rețea 784 → 128 → 10, pre-antrenată pe MNIST. Corpul rămâne înghețat și facem fine-tuning doar la ultimul strat, 1.290 de parametri. Comparăm patru metode: Adam, ES, CMA-ES și random search. La ES, scorul unui copil e minus loss-ul pe 1.000 de imagini. Evaluăm acuratețea pe test și numărul de evaluări de care are nevoie fiecare metodă.</p>
+<p class="sub" style="font-size:36px">Putem face și un adapter antrenat cu LoRA pentru un model BERT. LoRA adaugă la o matrice înghețată W o corecție B·A de rang mic și antrenează doar A și B. Cu rang 4 pe bert-tiny ar fi cam 4.100 de parametri, de 3 ori cât avem acum, deci potrivit pentru ES. Pe BERT-base ar fi cam 147.000, prea mulți pentru ES simplu. De aceea propunem ca după mid-term să pornim cu bert-tiny, pe o sarcină de sentiment.</p>
+<p class="pg"></p>
+</section>

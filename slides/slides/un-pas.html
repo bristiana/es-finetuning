@@ -1,0 +1,16 @@
+<section id="un-pas" lang="ro">
+<h2>ES față de random search</h2>
+<table style="width:100%;border-collapse:collapse;font-size:30px;line-height:1.4;transform:translate(0, -8px)">
+<tr><th style="width:460px;text-align:left;padding:10px 24px;border-bottom:2px solid #111111"></th><th style="width:600px;text-align:left;padding:10px 24px;border-bottom:2px solid #111111;font-size:34px">ES</th><th style="width:600px;text-align:left;padding:10px 24px;border-bottom:2px solid #111111;font-size:34px">Random search</th></tr>
+<tr><td style="padding:10px 24px;border-bottom:1px solid #111111">Copii pe pas</td><td style="padding:10px 24px;border-bottom:1px solid #111111">multe (la noi, 100)</td><td style="padding:10px 24px;border-bottom:1px solid #111111">una</td></tr>
+<tr><td style="padding:10px 24px;border-bottom:1px solid #111111">Ce facem cu ele</td><td style="padding:10px 24px;border-bottom:1px solid #111111">mutăm θ după toate: cele bune îl trag spre valoarea buna, cele slabe îl împing.</td><td style="padding:10px 24px;border-bottom:1px solid #111111">o comparăm cu θ și păstrăm varianta mai bună</td></tr>
+<tr><td style="padding:10px 24px;border-bottom:1px solid #111111">Copia devine noul θ?</td><td style="padding:10px 24px;border-bottom:1px solid #111111">niciodată</td><td style="padding:10px 24px;border-bottom:1px solid #111111">da, dacă are loss mai mic</td></tr>
+<tr><td style="padding:10px 24px;border-bottom:1px solid #111111">Evaluări pe pas</td><td style="padding:10px 24px;border-bottom:1px solid #111111">100</td><td style="padding:10px 24px;border-bottom:1px solid #111111">2</td></tr>
+<tr><td style="padding:10px 24px;border-bottom:1px solid #111111">Rulare în paralel</td><td style="padding:10px 24px;border-bottom:1px solid #111111">da, copiile se testează separat</td><td style="padding:10px 24px;border-bottom:1px solid #111111">nu, un pas după altul</td></tr>
+<tr><td style="padding:10px 24px;border-bottom:2px solid #111111"><b>Acuratețe pe haine</b><br>(50.000 de evaluări)</td><td style="padding:10px 24px;border-bottom:2px solid #111111"><b>71,7%</b></td><td style="padding:10px 24px;border-bottom:2px solid #111111"><b>67,9%</b></td></tr>
+</table>
+<p style="font-size:30px;margin-top:24px">Ce au în comun: niciuna nu calculează gradientul; amândouă încearcă variante la întâmplare ale lui θ.</p>
+<p style="font-size:30px;margin-top:16px"></p>
+<p class="pg"></p>
+<aside>Ambele metode doar încearcă variante ale lui θ, fără gradient. ES folosește mai multe evaluări la fiecare pas, dar fiecare pas e mai bine informat, pentru că ține cont de toți candidații. De aceea, la același număr de evaluări, ES ajunge la 71,7%, iar random search la 67,9%. Pentru comparație, Adam, care folosește gradientul, ajunge la 82,0%.</aside>
+</section>

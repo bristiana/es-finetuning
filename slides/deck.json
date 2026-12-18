@@ -1,0 +1,53 @@
+{
+  "v": 5,
+  "attachments": {},
+  "cover": "cover",
+  "createdOnFiles": {
+    "at": "2026-12-17T21:49:53Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "faces": {
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"
+    },
+    "space-grotesk": {
+      "family": "Space Grotesk",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"
+    }
+  },
+  "format": {
+    "shared": [
+      "project/deck.css"
+    ],
+    "v": 1
+  },
+  "lists": "css",
+  "order": [
+    "cover",
+    "intrebare",
+    "date",
+    "setup",
+    "pretrain",
+    "es-vs-rs",
+    "un-pas"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Titlu și problema",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Date și implementare",
+      "start": "date"
+    },
+    "s3": {
+      "before": null,
+      "description": "Concluzii",
+      "seq": 0,
+      "start": null
+    }
+  },
+  "title": "ES fine-tuning – mid-term"
+}

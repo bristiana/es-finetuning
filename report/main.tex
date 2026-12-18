@@ -182,6 +182,9 @@ All four methods train the same last layer. We store it as one vector $\theta$ o
 \paragraph{Adam (baseline).}
 We train $W$ and $b$ with backpropagation and Adam \citep{kingma2014adam}, with learning rate 0.01, batch 1,000, for 2,000 steps. We measure test accuracy every 50 steps. Adam uses momentum, which is an average of past gradients. It also gives each parameter its own step size, by dividing by the average of the squared gradients. We count one step as one evaluation. Adam reaches 81.97\% after 2,000 evaluations, in under 1 second.
 
+\paragraph{ES.}
+We wrote ES from scratch in numpy, following Algorithm~1 of \citet{salimans2017es}. At each step we make 100 children of $\theta$: $\theta + \sigma \epsilon_i$, where each $\epsilon_i$ is normal noise with 1,290 values and $\sigma = 0.05$. We score all children on the same batch of 1,000 images, and the score is minus the cross-entropy. We normalize the scores: we subtract their mean and divide by their standard deviation. Then we estimate the direction $g = \frac{1}{n\sigma} \sum_i F_i \epsilon_i$ and move $\theta \leftarrow \theta + \alpha g$, with $\alpha = 0.005$. Children with a loss below the average pull $\theta$ towards them, and the others push it away. The new $\theta$ is none of the children. We run 500 steps, so 50,000 evaluations, and measure test accuracy every 10 steps. Before the real data, we checked ES on $f(x) = \sum x^2$ in 20 dimensions: in 300 steps the distance to the minimum fell from 11.7 to 0.2.
+
 \paragraph{CMA-ES.}
 We use the \texttt{cma} library (pycma 4.6.0), written by Hansen, who also created the method \citep{hansen2016cma}. CMA-ES keeps a normal distribution over $\theta$. The distribution has a mean, a step size $\sigma$ and a covariance matrix. The mean starts at the same $\theta_0$. The step size starts at $\sigma_0 = 0.05$. The covariance matrix is $1{,}290 \times 1{,}290$, about 1.66 million values. It gives the search its shape.
 
@@ -190,6 +193,9 @@ In each generation, \texttt{ask()} returns 25 candidates. This is the library de
 We run 500 generations, so 12,500 evaluations. We use the full version, not \texttt{--diagonal}, because it was fast enough. The diagonal variant learns one width per parameter and no correlations. It is faster, but it learns less. We measure accuracy on \texttt{xfavorite}, the mean of the distribution, and not on \texttt{xbest}. \texttt{xbest} was the best candidate on a single noisy batch, so it may have been lucky.
 
 CMA-ES reaches 70.42\% after 12,500 evaluations, in about 8 seconds. Its curve rises from 35.8\% at 250 evaluations to 70.4\% at the end. It is slower because each generation updates the covariance matrix, which costs $O(n^2)$.
+
+\paragraph{Random search.}
+Random search is the simplest baseline: if ES does not beat it, ES does not work. At each step we make a single copy $\theta + \sigma z$, with $\sigma = 0.02$. We compute the loss of the copy and of $\theta$ on the same batch of 1,000 images. If the copy has a lower loss, it becomes the new $\theta$; otherwise we throw it away. This costs 2 evaluations per step. We run 25,000 steps, so 50,000 evaluations, the same budget as ES.
 
 \paragraph{Sanity check.}
 We first tried both methods on a toy set, sklearn digits with 64 features. Adam reached 95.8\% and CMA-ES 96.2\%. So both methods work. The difference shows only on the real, larger problem.
